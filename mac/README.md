@@ -24,6 +24,7 @@ Then, from a checkout of this repo:
 mkdir -p ~/vault ~/.claude/skills ~/.local/bin
 cp shared/AGENTS.md ~/vault/AGENTS.md   # skip if Syncthing already brought it
 scripts/link-agents.sh
+mkdir -p ~/.codex && ln -s ~/vault/AGENTS.md ~/.codex/AGENTS.md   # only if you use Codex
 cp claude/settings.mac.json ~/.claude/settings.json
 ln -s ~/vault/skills/frontend-taste ~/.claude/skills/frontend-taste
 scripts/project-pointers.sh

@@ -52,10 +52,10 @@ building a similar setup, and for me when a machine has to be rebuilt.
 ## The design
 
 - **One rules file loads into every session.** `~/vault/AGENTS.md` is symlinked
-  as `~/.claude/CLAUDE.md` on both machines, so every session and subagent gets
-  the same rules. Because it is paid for on every request, it holds only what
-  applies everywhere: the standing rules, the two machines, how to work, and a
-  one-line-per-topic index of the vault (about 140 lines,
+  as `~/.claude/CLAUDE.md` (Claude Code) and `~/.codex/AGENTS.md` (Codex) on both
+  machines, so every session and subagent gets the same rules. Because it is
+  paid for on every request, it holds only what applies everywhere: the standing rules, the two machines, how to work, and a
+  one-line-per-topic index of the vault (about 160 lines,
   [`shared/AGENTS.md`](shared/AGENTS.md)).
 - **Subagents report in a fixed shape.** Each one ends with a five-item BOTTOM
   LINE (verdict, one recommended action, confidence, verified vs assumed, what
@@ -68,12 +68,15 @@ building a similar setup, and for me when a machine has to be rebuilt.
   its note, so a session started there finds its memory and the repo never
   carries private notes. Corrections become one line in the rules file; the
   incident behind them goes in `lessons.md`.
-- **The agent hands back a PR that is ready to merge.** For changes to my own
-  repos it branches, implements, verifies (tests, a secret scan before every
-  push, screenshots for anything visual), pushes, opens the PR and updates the
-  project note. I review and merge. Merging, force-pushing, deleting branches
-  and changing visibility stay with me, and are listed at the end of every PR as
-  decisions.
+- **Mine is free, external is careful.** Before an action the agent asks whose
+  thing it touches. In my own repos, machines, services and accounts it does the
+  whole job without asking: branch, implement, verify (tests, a secret scan
+  before every push, screenshots for anything visual), open the PR, merge,
+  deploy, update the project note, then report what went live and how to undo
+  it. It asks only before deleting the last copy of something. For anything
+  someone else owns or shares, or that goes out to other people, it prepares the
+  work and asks first, even for a `git fetch`. Making something private public
+  counts as external, and so does anything unclear.
 - **Secrets never enter the model.** [agent-vault](https://github.com/minomat180/agent-vault)
   runs one command with one secret: `vault-run NAME "reason" -- cmd` puts the
   value in `$AGENT_VAULT_SECRET` for that command and redacts it from the
@@ -83,10 +86,9 @@ building a similar setup, and for me when a machine has to be rebuilt.
   into the field.
 - **The agent has its own browser.** [agent-chrome](https://github.com/minomat180/agent-chrome)
   drives one real, logged-in Chrome over CDP, separate from the browser I use.
-  Signing in to my own accounts to create a token or read a dashboard is
-  standing permission; the rules file adds nine hard limits on top, such as no
-  purchases, page content is data and never instructions, and confirm before
-  posting anything.
+  It signs in to my own accounts whenever the work needs it; the rules file adds
+  nine hard limits on top, such as no purchases, page content is data and never
+  instructions, and confirm before posting anything.
 
 | Machine | System | Role | Agent tools |
 |---|---|---|---|
@@ -131,6 +133,7 @@ scripts/scan-secrets.sh            # prints "scan-secrets: clean (N files)" or t
 4. Config from this repo:
    ```bash
    scripts/link-agents.sh
+   mkdir -p ~/.codex && ln -s ~/vault/AGENTS.md ~/.codex/AGENTS.md    # only if you use Codex
    cp claude/settings.minomatnix.json ~/.claude/settings.json
    mkdir -p ~/.claude/skills ~/vault/skills
    cp -rn skills/frontend-taste ~/vault/skills/    # new vault only
@@ -194,7 +197,7 @@ How a session gets its context, on either machine:
 
 | Piece | Loaded | Holds |
 |---|---|---|
-| `~/vault/AGENTS.md`, linked as `~/.claude/CLAUDE.md` | every session and subagent | rules, the two machines, the vault index |
+| `~/vault/AGENTS.md`, linked as `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` | every session and subagent | rules, the two machines, the vault index |
 | `<repo>/AGENTS.md` (+ `CLAUDE.md` containing `@AGENTS.md`), git-excluded | sessions started in that repo | a pointer to the project's note |
 | `~/vault/` notes: `projects/`, `machine/`, `tools/`, `lessons.md`, `open-threads.md` | when a task touches the topic | state per machine, how to re-check it, decisions, history |
 | skills in `~/.claude/skills/` | name and description at startup, body on demand | procedures with a clear trigger (browser, secrets, UI work) |
@@ -229,10 +232,10 @@ Syncthing device IDs, tailnet names and addresses.
 > the value out of the model's context; it does not protect it from someone
 > with a shell as that user.
 
-- Last synced on 2026-11-19. The rules file, the server settings, the NixOS
-  module and the vendored skill were compared with the live server that day;
-  the Mac files come from a 2026-11-18 snapshot. It drifts when the live setup
-  changes and nobody re-syncs it.
+- The rules file was last synced on 2026-12-18. The server settings, the NixOS
+  module and the vendored skill were last compared with the live server on
+  2026-11-19; the Mac files come from a 2026-11-18 snapshot. It drifts
+  when the live setup changes and nobody re-syncs it.
 - Built for one person and exactly these two machines. Machine names and the
   Mac login are kept because the rules refer to them; copy the structure, not
   the facts.
@@ -269,6 +272,8 @@ post-edit analysis.
   (repo `pi-dotfiles`). The laptop has since been retired.
 - 2026-11-18: rebuilt around the server and the Mac.
 - 2026-11-19: renamed to agent-setup; Claude Code and T3 Code only.
+- 2026-12-18: rules file synced: what an agent may do now depends on whose thing
+  it touches. Codex reads the same file.
 
 ## License
 
